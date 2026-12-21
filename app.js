@@ -6,6 +6,7 @@ const logger = require('./middlewares/logger');
 const { errorHandler, notFound } = require('./middlewares/errorHandler');
 const rasRoutes = require('./routes/rasRoutes');
 const ternakRoutes = require('./routes/ternakRoutes');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 app.use(express.json());
@@ -15,6 +16,7 @@ app.use(logger);
 app.get('/', (req, res) => res.status(200).json(require('./data/info.json')));
 
 // Kumpulan rute
+app.use('/auth', authRoutes);
 app.use('/ras', rasRoutes);
 app.use('/ternak', ternakRoutes);
 

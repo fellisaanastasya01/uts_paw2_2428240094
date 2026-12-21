@@ -1,8 +1,9 @@
-// Seed data uji: 3 ras + 5 ternak (NIM 2428240094 dipakai pada nilai unik kodeTernak)
+// Seed data uji: 3 ras + 5 ternak + 2 user (NIM 2428240094 dipakai pada nilai unik kodeTernak)
 const mongoose = require('mongoose');
 const { connectDB } = require('../db');
 const Ras = require('../models/rasModels');
 const Ternak = require('../models/ternakModels');
+const User = require('../models/userModels');
 
 const rasAwal = [
     { nama: 'Austria', asalDaerah: 'Australia' },
@@ -18,14 +19,32 @@ const ternakAwal = [
     { kodeTernak: 'TRK-2428240094-005', nama: 'Sapi Perah Elok', beratKG: 200, status: 'sakit', kandang: { kode: 'K-02', lokasi: 'Blok B Palembang' }, ras: 'Japanese' }
 ];
 
+const userAwal = [
+    {
+        nama: 'Admin Peternakan',
+        email: 'admin@peternakan.test',
+        password: 'admin123',
+        role: 'admin',
+        alamat: { jalan: 'Jl. Merdeka No. 1', kota: 'Palembang', kodePos: '30111' }
+    },
+    {
+        nama: 'Petugas Peternakan',
+        email: 'user@peternakan.test',
+        password: 'user123',
+        role: 'user',
+        alamat: { jalan: 'Jl. Sudirman No. 2', kota: 'Palembang', kodePos: '30112' }
+    }
+];
+
 async function main() {
     await connectDB();
-    await Promise.all([Ras.deleteMany({}), Ternak.deleteMany({})]);
+    await Promise.all([Ras.deleteMany({}), Ternak.deleteMany({}), User.deleteMany({})]);
     const rasTersimpan = await Ras.insertMany(rasAwal);
     const idRas = new Map(rasTersimpan.map((r) => [r.nama, r._id]));
     const dokumen = ternakAwal.map(({ ras, ...sisa }) => ({ ...sisa, ras: idRas.get(ras) }));
     const ternakTersimpan = await Ternak.insertMany(dokumen);
-    console.log(`[SEED] ${rasTersimpan.length} ras, ${ternakTersimpan.length} ternak`);
+    const userTersimpan = await User.create(userAwal);
+    console.log(`[SEED] ${rasTersimpan.length} ras, ${ternakTersimpan.length} ternak, ${userTersimpan.length} user`);
     await mongoose.disconnect();
 }
 

@@ -24,3 +24,7 @@ values:
     value: ''
     enabled: false
     type: secret
+  - key: jwt_token
+    value: ''
+    enabled: true
+    type: secret

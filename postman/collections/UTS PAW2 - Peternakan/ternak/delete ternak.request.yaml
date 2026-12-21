@@ -8,3 +8,6 @@ description: |
 pathVariables:
   - key: id
     value: '{{hapus_id}}'
+headers:
+  - key: Authorization
+    value: 'Bearer {{jwt_token}}'

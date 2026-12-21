@@ -1,0 +1,26 @@
+$kind: http-request
+name: 'login admin'
+method: POST
+url: '{{base_url}}/auth/login'
+order: 500
+description: |
+  Login akun admin seed. 200 mengembalikan token JWT dan menyimpannya ke environment sebagai jwt_token; 401 bila email atau password salah.
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "admin@peternakan.test",
+      "password": "admin123"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      if (pm.response.code === 200) {
+          const body = pm.response.json();
+          pm.environment.set('jwt_token', body.data.token);
+          console.log('[OK] jwt_token tersimpan');
+      }
