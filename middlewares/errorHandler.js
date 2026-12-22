@@ -8,6 +8,14 @@ function errorHandler(err, req, res, next) {
     if (err?.type === 'entity.parse.failed' || (err instanceof SyntaxError && err.status === 400)) {
         return res.status(400).json({ status: 'error', message: 'Format JSON pada request body tidak valid', data: null });
     }
+    if (err?.validationErrors) {
+        return res.status(400).json({
+            status: 'error',
+            message: err.message,
+            errors: err.validationErrors,
+            data: null
+        });
+    }
     if (err instanceof mongoose.Error.ValidationError) {
         return res.status(400).json({
             status: 'error',

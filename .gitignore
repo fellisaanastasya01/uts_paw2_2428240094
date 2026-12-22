@@ -18,3 +18,4 @@ Thumbs.db
 # toolchain lokal (MongoDB portable, cache, dsb)
 .tools/
 .omp/
+data/local-db.json

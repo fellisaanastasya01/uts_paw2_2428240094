@@ -2,12 +2,18 @@
 const mongoose = require('mongoose');
 const Ternak = require('../models/ternakModels');
 const Ras = require('../models/rasModels');
+const { isLocalMode } = require('../db');
+const localStore = require('../data/localStore');
 const { asyncHandler } = require('../middlewares/errorHandler');
 
 const idValid = (id) => mongoose.isValidObjectId(id);
 
 // GET /ternak?status=sehat&sort=beratKG&fields=nama,beratKG&page=1&limit=10
 const kirimDaftar = asyncHandler(async (req, res) => {
+    if (isLocalMode()) {
+        return res.status(200).json(localStore.listTernak(req.query));
+    }
+
     const { status, ras, minBerat, maxBerat, sort, fields, page = 1, limit = 10 } = req.query;
 
     const filter = {};
@@ -51,7 +57,9 @@ const kirimSatu = asyncHandler(async (req, res) => {
     if (!idValid(req.params.id)) {
         return res.status(400).json({ status: 'error', message: `id ${req.params.id} tidak valid`, data: null });
     }
-    const data = await Ternak.findById(req.params.id).populate('ras', 'nama asalDaerah');
+    const data = isLocalMode()
+        ? localStore.findTernakById(req.params.id)
+        : await Ternak.findById(req.params.id).populate('ras', 'nama asalDaerah');
     if (!data) {
         return res.status(404).json({ status: 'error', message: `Data dengan id ${req.params.id} tidak ditemukan`, data: null });
     }
@@ -60,10 +68,11 @@ const kirimSatu = asyncHandler(async (req, res) => {
 
 // POST /ternak -> 201, dokumen memuat kandang (embed) dan ras (ref ter-populate)
 const kirimBuat = asyncHandler(async (req, res) => {
-    const { kodeTernak, nama, beratKG, status, kandang, ras } = req.body;
+    const body = req.body || {};
+    const { kodeTernak, nama, beratKG, status, kandang, ras } = body;
 
     const kosong = ['kodeTernak', 'nama', 'beratKG', 'kandang', 'ras'].filter(
-        (f) => req.body[f] === undefined || req.body[f] === null || req.body[f] === ''
+        (f) => body[f] === undefined || body[f] === null || body[f] === ''
     );
     if (kosong.length) {
         return res.status(400).json({
@@ -76,9 +85,14 @@ const kirimBuat = asyncHandler(async (req, res) => {
     if (!idValid(ras)) {
         return res.status(400).json({ status: 'error', message: 'ras harus berupa ObjectId dokumen Ras', data: null });
     }
-    const dokRas = await Ras.findById(ras);
+    const dokRas = isLocalMode() ? localStore.findRasById(ras) : await Ras.findById(ras);
     if (!dokRas) {
         return res.status(404).json({ status: 'error', message: `Ras ${ras} tidak ditemukan`, data: null });
+    }
+
+    if (isLocalMode()) {
+        const terisi = localStore.createTernak({ kodeTernak, nama, beratKG, status, kandang, ras: dokRas._id });
+        return res.status(201).json({ status: 'success', message: 'Data ternak berhasil ditambahkan', data: terisi });
     }
 
     const baru = await Ternak.create({ kodeTernak, nama, beratKG, status, kandang, ras: dokRas._id });
@@ -91,9 +105,20 @@ const kirimPerbarui = asyncHandler(async (req, res) => {
     if (!idValid(req.params.id)) {
         return res.status(400).json({ status: 'error', message: `id ${req.params.id} tidak valid`, data: null });
     }
-    if (req.body.ras && !idValid(req.body.ras)) {
+    if (req.body?.ras && !idValid(req.body.ras)) {
         return res.status(400).json({ status: 'error', message: 'ras harus berupa ObjectId dokumen Ras', data: null });
     }
+    if (isLocalMode()) {
+        if (req.body?.ras && !localStore.findRasById(req.body.ras)) {
+            return res.status(404).json({ status: 'error', message: `Ras ${req.body.ras} tidak ditemukan`, data: null });
+        }
+        const data = localStore.updateTernak(req.params.id, req.body);
+        if (!data) {
+            return res.status(404).json({ status: 'error', message: `Data dengan id ${req.params.id} tidak ditemukan`, data: null });
+        }
+        return res.status(200).json({ status: 'success', message: 'Data berhasil diubah', data });
+    }
+
     const data = await Ternak.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true })
         .populate('ras', 'nama asalDaerah');
     if (!data) {
@@ -107,7 +132,7 @@ const kirimHapus = asyncHandler(async (req, res) => {
     if (!idValid(req.params.id)) {
         return res.status(400).json({ status: 'error', message: `id ${req.params.id} tidak valid`, data: null });
     }
-    const data = await Ternak.findByIdAndDelete(req.params.id);
+    const data = isLocalMode() ? localStore.deleteTernak(req.params.id) : await Ternak.findByIdAndDelete(req.params.id);
     if (!data) {
         return res.status(404).json({ status: 'error', message: `Data dengan id ${req.params.id} tidak ditemukan`, data: null });
     }
