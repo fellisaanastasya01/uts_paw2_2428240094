@@ -19,3 +19,6 @@ Thumbs.db
 .tools/
 .omp/
 data/local-db.json
+.vercel
+.env.local
+.env.local.*

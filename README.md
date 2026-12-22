@@ -100,6 +100,15 @@ data/seed.js                # data uji 3 ras, 5 ternak, 2 user (NIM pada kodeTer
 data/info.json              # metadata API untuk GET /
 ```
 
+## Deploy ke Vercel
+
+Backend produksi: **https://backend-2428240094.vercel.app** (dipakai frontend https://2428240094-frontend.vercel.app).
+
+- Vercel mendeteksi Express langsung dari `app.js` (`module.exports = app`), jadi tidak perlu build command, `vercel.json`, atau folder `api/`. Cukup import repo ini di Vercel atau jalankan `vercel deploy --prod`.
+- Variabel lingkungan di Vercel: `JWT_SECRET` (disarankan, acak minimal 32 karakter), `JWT_EXPIRES_IN` (opsional), `ALLOWED_ORIGINS` (opsional, pisahkan dengan koma; kosong = semua origin diizinkan), `API_KEY` (opsional), `MONGO_URI` (opsional).
+- Tanpa `MONGO_URI` di Vercel, server otomatis memakai local store di `/tmp` berisi seed 3 ras + 5 ternak + 2 user, sehingga login dan CRUD tetap berjalan untuk demo. Data yang ditulis bersifat sementara karena filesystem serverless tidak permanen; untuk penyimpanan permanen isi `MONGO_URI` dengan MongoDB Atlas.
+- Frontend produksi meneruskan `/api/*` ke backend ini melalui rewrite di `vercel.json` frontend, sehingga tidak perlu konfigurasi CORS tambahan (backend tetap mengirim header CORS bila dipanggil langsung).
+
 ## Postman (Local Mode)
 
 Project ini menyertakan koleksi Postman format v3 (git-native):
