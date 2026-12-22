@@ -8,7 +8,7 @@ const mongoose = require('mongoose');
 
 const POLA_EMAIL = /^\S+@\S+\.\S+$/;
 const POLA_KODE_POS = /^\d{5}$/;
-const STATUS_TERNAK = ['sehat', 'dirawat', 'sakit'];
+const STATUS_TERNAK = ['sehat', 'dirawat', 'sakit', 'mati'];
 
 const STORE_FILE = process.env.VERCEL
     ? path.join(os.tmpdir(), 'uts-paw2-2428240094-local-db.json')
@@ -295,7 +295,7 @@ function validasiTernak(payload, { partial = false } = {}) {
     if (!partial || payload.status !== undefined) {
         const status = payload.status === undefined ? 'sehat' : payload.status;
         if (!STATUS_TERNAK.includes(status)) {
-            errors.push({ field: 'status', message: 'status harus salah satu dari: sehat, dirawat, sakit' });
+            errors.push({ field: 'status', message: 'status harus salah satu dari: sehat, dirawat, sakit, mati' });
         }
     }
     if (!partial || payload.kandang !== undefined) {

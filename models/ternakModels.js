@@ -19,7 +19,7 @@ const ternakSchema = new mongoose.Schema(
         status: {
             type: String,
             required: [true, 'status wajib diisi'],
-            enum: { values: ['sehat', 'dirawat', 'sakit'], message: 'status harus salah satu dari: sehat, dirawat, sakit' },
+            enum: { values: ['sehat', 'dirawat', 'sakit', 'mati'], message: 'status harus salah satu dari: sehat, dirawat, sakit, mati' },
             default: 'sehat'
         },
         kandang: { type: kandangSchema, required: [true, 'kandang wajib diisi'] },
