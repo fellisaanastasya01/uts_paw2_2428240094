@@ -5,6 +5,9 @@ const mongoose = require('mongoose');
 const asyncHandler = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 function errorHandler(err, req, res, next) {
+    if (err?.type === 'entity.parse.failed' || (err instanceof SyntaxError && err.status === 400)) {
+        return res.status(400).json({ status: 'error', message: 'Format JSON pada request body tidak valid', data: null });
+    }
     if (err instanceof mongoose.Error.ValidationError) {
         return res.status(400).json({
             status: 'error',
@@ -19,6 +22,9 @@ function errorHandler(err, req, res, next) {
     if (err && err.code === 11000) {
         const field = Object.keys(err.keyValue || {}).join(', ');
         return res.status(409).json({ status: 'error', message: `Data dengan ${field} tersebut sudah ada`, field, data: null });
+    }
+    if (err?.expose && err?.message) {
+        return res.status(err.status || 500).json({ status: 'error', message: err.message, data: null });
     }
     console.error('[ERROR]', err);
     return res.status(500).json({ status: 'error', message: 'Terjadi kesalahan pada server', data: null });

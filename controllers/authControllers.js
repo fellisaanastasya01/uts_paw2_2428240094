@@ -22,14 +22,15 @@ const kirimRegister = asyncHandler(async (req, res) => {
 
 const kirimLogin = asyncHandler(async (req, res) => {
     const { email, password } = req.body || {};
-    if (!email || !password) {
+    const emailBersih = String(email || '').trim().toLowerCase();
+    if (!emailBersih || !password) {
         return res.status(400).json({ status: 'error', message: 'Email dan password wajib diisi', data: null });
     }
     if (!process.env.JWT_SECRET) {
         return res.status(500).json({ status: 'error', message: 'JWT_SECRET belum diatur di .env', data: null });
     }
 
-    const user = await User.findOne({ email: String(email).trim().toLowerCase() }).select('+password');
+    const user = await User.findOne({ email: emailBersih }).select('+password');
     if (!user || !(await bcrypt.compare(String(password), user.password))) {
         return res.status(401).json({ status: 'error', message: 'Email atau password salah', data: null });
     }
